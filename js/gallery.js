@@ -171,6 +171,7 @@
     lb.classList.add("is-open");
     lb.setAttribute("aria-hidden", "false");
     document.body.classList.add("no-scroll");
+    document.documentElement.classList.add("lb-open"); // hand control to the native cursor
     const closeBtn = lb.querySelector(".lb__close");
     if (closeBtn) closeBtn.focus();
   };
@@ -180,6 +181,7 @@
     lb.classList.remove("is-open");
     lb.setAttribute("aria-hidden", "true");
     document.body.classList.remove("no-scroll");
+    document.documentElement.classList.remove("lb-open");
     if (stage) stage.innerHTML = "";
     if (opener && opener.focus) opener.focus();
   };
