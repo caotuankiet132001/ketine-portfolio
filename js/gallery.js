@@ -105,30 +105,36 @@
     if (ac) ac.textContent = ALBUMS.length;
   }
 
-  /* ---------- Filter tabs (scoped per section) ---------- */
-  const setTabs = (tabs, apply) => {
-    tabs.forEach((t) => t.addEventListener("click", () => {
-      const f = t.dataset.filter || t.dataset.pfilter;
-      apply(f);
-      tabs.forEach((x) => {
-        const on = (x.dataset.filter || x.dataset.pfilter) === f;
-        x.classList.toggle("is-active", on);
-        x.setAttribute("aria-pressed", String(on));
-      });
-    }));
-  };
+  /* ---------- Filters (scoped per section) ---------- */
+  const workTabs = [...document.querySelectorAll("#work .tab")];
+  const photoTabs = [...document.querySelectorAll("#photography .tab")];
+  const syncTabs = (tabs, f) => tabs.forEach((x) => {
+    const on = (x.dataset.filter || x.dataset.pfilter) === f;
+    x.classList.toggle("is-active", on);
+    x.setAttribute("aria-pressed", String(on));
+  });
 
-  const workTabs = document.querySelectorAll("#work .tab");
-  setTabs(workTabs, (f) => {
+  const applyWorkFilter = (f) => {
     workGrid && workGrid.querySelectorAll(".tile").forEach((t) => {
       t.style.display = f === "all" || t.dataset.key === f ? "" : "none";
     });
-  });
-
-  const photoTabs = document.querySelectorAll("#photography .tab");
-  setTabs(photoTabs, (f) => {
+    syncTabs(workTabs, f);
+  };
+  const applyPhotoFilter = (f) => {
     photoAlbums && photoAlbums.querySelectorAll(".album").forEach((al) => {
       al.style.display = f === "all" || al.dataset.cat.split(" ").indexOf(f) !== -1 ? "" : "none";
+    });
+    syncTabs(photoTabs, f);
+  };
+  workTabs.forEach((t) => t.addEventListener("click", () => applyWorkFilter(t.dataset.filter)));
+  photoTabs.forEach((t) => t.addEventListener("click", () => applyPhotoFilter(t.dataset.pfilter)));
+
+  // Hero chips → jump to the matching set (href handles the smooth scroll)
+  document.querySelectorAll(".hero__chips [data-goto]").forEach((ch) => {
+    ch.addEventListener("click", () => {
+      const g = ch.dataset.goto;
+      if (g === "photography") applyPhotoFilter("all");
+      else applyWorkFilter(g);
     });
   });
 
